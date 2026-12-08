@@ -85,7 +85,7 @@
     "publint": "^0.3.25",
     "semver": "^7.8.6",
     "typescript": "^7.0.2",
-    "varlock": "^1.20.0"
+    "varlock": "^1.25.0"
   },
   "fledgling": {
     "provider": "github",
