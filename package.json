@@ -1,6 +1,6 @@
 {
   "name": "@schalkneethling/semantic-lint",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Reports where the words in code (a name, a comment, a doc block, a test title, a label) say something the code does not do, by asking a decision model.",
   "keywords": [
     "lint",
