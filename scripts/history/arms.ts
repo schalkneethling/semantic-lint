@@ -122,3 +122,36 @@ export const DRAW_FROM: Record<Arm, number> = { snapshot: 0.8, rise: 0.2, bodies
 
 /** The arms that score a change at or above the line they are drawn from. */
 export const loudIn = (scores: Scores): Arm[] => ARMS.filter((arm) => scores[arm] >= DRAW_FROM[arm]);
+
+/**
+ * A fifth arm, made of three of the others and of no new answer: the mean of the two change answers and
+ * twice the rise, the rise kept between 0 and 1. The three err on different changes. The rise is high
+ * wherever the rule reads the new body as worse, the two answers wherever the change looks large beside the
+ * documentation, and a change that all three score high is the likeliest to have made it false.
+ *
+ * Its form and its cut were chosen on the development half after its labels were read. It is the arm the
+ * held-out half tests, once, and it is not to be changed before that.
+ */
+export const combinedOf = (scores: Scores): number => (scores.bodies + scores.lines + Math.min(1, Math.max(0, 2 * scores.rise))) / 3;
+
+export const SCORED_ARMS = [...ARMS, "combined"] as const;
+export type ScoredArm = (typeof SCORED_ARMS)[number];
+
+export const withCombined = (scores: Scores): Record<ScoredArm, number> => ({ ...scores, combined: combinedOf(scores) });
+
+/** The arm the decision rule is applied to. The other four are scored beside it for comparison. */
+export const FROZEN_ARM: ScoredArm = "combined";
+
+/**
+ * The score from which an arm reports a change. `snapshot` has the rule's own threshold for a warning. The
+ * rest were set on the development half, where the labelled reports at or above each were most often right
+ * while enough reports were left to count. None is below its line in `DRAW_FROM`, and no change can reach
+ * the combined cut with every drawn arm quiet, so every report had a chance of being labelled.
+ */
+export const REPORT_FROM: Record<ScoredArm, number> = { snapshot: 0.8, rise: 0.3, bodies: 0.8, lines: 0.8, combined: 0.55 };
+
+/** The arms that report a change. */
+export const reportedBy = (scores: Scores): ScoredArm[] => {
+  const all = withCombined(scores);
+  return SCORED_ARMS.filter((arm) => all[arm] >= REPORT_FROM[arm]);
+};

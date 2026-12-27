@@ -21,7 +21,7 @@ import type { Classification } from "../../src/engine/types.ts";
 import rule from "../../src/rules/code/doc-matches-function-next.ts";
 import { clip } from "../../src/rules/code/shared.ts";
 import { paced } from "../corpus/paced.ts";
-import { scoresOf, views, type Change, type Scores, type Side, type ViewName } from "./arms.ts";
+import { ARMS, scoresOf, views, type Change, type Scores, type Side, type ViewName } from "./arms.ts";
 import type { MinedRepo } from "./events.ts";
 import { fitsTheRule, reader, type Shown } from "./shown.ts";
 
@@ -179,7 +179,6 @@ if (values.all) {
 mkdirSync(dir, { recursive: true });
 writeFileSync(`${dir}/scores.json`, `${JSON.stringify({ half: values.half, model: MODEL, rule: rule.id, unscored, scored }, null, 1)}\n`);
 
-const ARMS = ["snapshot", "rise", "bodies", "lines"] as const;
 const at = (sorted: number[], share: number) => (sorted.length === 0 ? "" : sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))]!.toFixed(2));
 console.table(
   ARMS.map((arm) => {

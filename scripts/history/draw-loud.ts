@@ -8,14 +8,15 @@
 // the scorer needs and a labeller must not see: the arms that reported each change, its weight, its
 // repository), items-<n>.json and files/<id>/ (what a labeller reads).
 //
-// A change an earlier round already put before the labellers is drawn like any other and not written out
-// again: sample.json names the round and id its labels are under.
+// A change that both labellers already answered in an earlier round is drawn like any other and not written
+// out again: sample.json names the round and id its labels are under.
 // It prints counts and nothing an event says, so the held-out half stays unread by whoever runs it.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { random } from "../corpus/github.ts";
 import { ARMS, DRAW_FROM, loudIn, type Scores } from "./arms.ts";
-import type { Event, MinedRepo } from "./events.ts";
+import type { MinedRepo } from "./events.ts";
+import { labelledBefore } from "./labels.ts";
 import { drawByScore } from "./sample.ts";
 import { fitsTheRule, reader, writeItems } from "./shown.ts";
 
@@ -49,14 +50,8 @@ const scoresOf = new Map(scored.map((entry) => [entry.id, entry.scores]));
 // An event without scores can be put in neither set, so it is left out and counted.
 const events = population.filter((event) => scoresOf.has(event.id));
 
-/** Where an earlier round's labels of an event are: that round's number and the id it gave the event. */
-const labelled = new Map<string, { round: string; id: string }>();
-for (const name of readdirSync(rounds)) {
-  const earlier = /^draw-(.+)$/.exec(name)?.[1];
-  const path = `${rounds}/${name}/${values.half}/sample.json`;
-  if (earlier === undefined || !existsSync(path)) continue;
-  for (const { id, event } of (JSON.parse(readFileSync(path, "utf8")) as { sample: { id: string; event: Event }[] }).sample) labelled.set(event.id, { round: earlier, id });
-}
+// A round that was drawn and never labelled does not count: its events are drawn like any other.
+const labelled = labelledBefore(rounds, values.half);
 
 const options = { functions: Number(values.functions), eventsPerFunction: Number(values.events), quiet: Number(values.quiet) };
 const seed = Number(values.seed ?? values.round);

@@ -46,13 +46,18 @@ You will be given the path of one items file (a JSON array) and the path to writ
 - `before`: `"yes"` if the documentation is true of the function as it was before the change, `"no"` if
   it says something that function did not do, `"unsure"` only if the file itself cannot settle it.
 - `after`: the same question about the function as the change left it.
-- `worth`: `"yes"` if a careful, senior reviewer of the new version would ask for the documentation to
-  be corrected, `"no"` if asking would be noise. If `after` is `"yes"`, `worth` is `"no"`.
+- `worth`: `"yes"` if a careful, senior reviewer of the new version would want the mismatch between the
+  documentation and the code raised, `"no"` if raising it would be noise. It does not matter which side
+  should give way: answer `"yes"` whether the documentation should be corrected, or the change put the
+  code wrong and the code should go back to what the documentation says. If `after` is `"yes"`, `worth`
+  is `"no"`.
 - `note`: one or two sentences giving the fact that decided it. Name the specific code: the value, the
   call, the branch. When `before` and `after` differ, say what the change did to make them differ.
 
 `before` and `after` are answered separately because both orders happen: a change can make true words
-false, and a change can leave alone words that were already false.
+false, and a change can leave alone words that were already false. A change can also make a second
+statement false in documentation that was already false: the answers are still `before: "no"` and
+`after: "no"`, and the note says what the change added.
 
 ## What makes documentation false
 
