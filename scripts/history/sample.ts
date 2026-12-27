@@ -83,3 +83,49 @@ export function drawEvents(events: Event[], options: DrawOptions, next: () => nu
 
   return { drawn: shuffled(drawn, next), cells };
 }
+
+export interface DrawnByScore {
+  event: Event;
+  /** `loud`: at least one arm scored the change above its line. `quiet`: none did. */
+  set: "loud" | "quiet";
+  /** Events of the same set that this one stands for. */
+  weight: number;
+  /** The arms that scored it above their line. Empty for a quiet event. */
+  loudIn: string[];
+}
+
+export interface ByScoreOptions {
+  /** Functions with a loud event taken at most. */
+  functions: number;
+  /** Loud events taken from one function at most. */
+  eventsPerFunction: number;
+  /** Quiet events taken. */
+  quiet: number;
+}
+
+/**
+ * The second kind of sample: events an arm reports, and a slice of the events no arm reports. The first
+ * kind found one change in fifty that made documentation false, too few to compare arms on, so this one
+ * looks where the arms point. The quiet slice keeps a labeller from learning that every item was reported,
+ * and shows what all the arms miss.
+ *
+ * Loud events are drawn by function, as flagged events are: a function an arm reports at every one of its
+ * changes would otherwise fill the sample. With F loud functions of which f are drawn, and k of a function's
+ * m loud events drawn, each stands for (F / f) × (m / k). Quiet events are drawn one by one: N / n.
+ */
+export function drawByScore(events: Event[], loudIn: (event: Event) => string[], options: ByScoreOptions, next: () => number): { drawn: DrawnByScore[]; counts: { loud: number; loudFunctions: number; drawnFunctions: number; quiet: number } } {
+  const arms = new Map(events.map((event) => [event, loudIn(event)]));
+  const loud = events.filter((event) => arms.get(event)!.length > 0);
+  const quiet = events.filter((event) => arms.get(event)!.length === 0);
+
+  const groups = [...Map.groupBy(loud, (event) => `${event.repo} ${functionOf(event)}`).values()];
+  const chosen = shuffled(groups, next).slice(0, options.functions);
+  const drawn = chosen.flatMap((group) => {
+    const taken = shuffled(group, next).slice(0, options.eventsPerFunction);
+    return taken.map((event): DrawnByScore => ({ event, set: "loud", weight: (groups.length / chosen.length) * (group.length / taken.length), loudIn: arms.get(event)! }));
+  });
+  const slice = shuffled(quiet, next).slice(0, options.quiet);
+  drawn.push(...slice.map((event): DrawnByScore => ({ event, set: "quiet", weight: quiet.length / slice.length, loudIn: [] })));
+
+  return { drawn: shuffled(drawn, next), counts: { loud: loud.length, loudFunctions: groups.length, drawnFunctions: chosen.length, quiet: quiet.length } };
+}

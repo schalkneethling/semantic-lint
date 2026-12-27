@@ -49,6 +49,8 @@
     "history:fetch": "node scripts/history/fetch.ts",
     "history:mine": "node scripts/history/mine.ts",
     "history:draw": "node scripts/history/draw.ts",
+    "history:classify": "varlock run -- node scripts/history/classify.ts",
+    "history:draw-loud": "node scripts/history/draw-loud.ts",
     "build": "node scripts/build.ts",
     "prepack": "node scripts/build.ts",
     "package:check": "node scripts/build.ts && publint",

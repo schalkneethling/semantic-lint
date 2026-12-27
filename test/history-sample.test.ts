@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { random } from "../scripts/corpus/github.ts";
 import type { Event } from "../scripts/history/events.ts";
-import { drawEvents } from "../scripts/history/sample.ts";
+import { drawByScore, drawEvents } from "../scripts/history/sample.ts";
 
 let made = 0;
 /** One event of `repo`'s function `name`: only what the draw reads is filled in. */
@@ -115,4 +115,37 @@ test("the same seed draws the same sample", () => {
 
 test("a half with no flagged event draws nothing", () => {
   assert.deepEqual(drawEvents(functions("a/one", "plain", 10), { functionsPerRepo: 12, eventsPerFunction: 2 }, random(1)).drawn, []);
+});
+
+// The draw by score: `loud` events are the ones whose name the test's arm is told to report.
+/** `count` changes to one function. */
+const many = (repo: string, name: string, count: number) => Array.from({ length: count }, () => event(repo, name));
+const reports = (names: string[]) => (candidate: Event) => (names.includes(candidate.name) ? ["rise"] : []);
+
+test("a draw by score takes loud events by function and a slice of the quiet ones", () => {
+  const events = [...many("a", "loud", 5), ...many("a", "other", 1), ...many("b", "loud", 1), ...Array.from({ length: 20 }, (_, i) => event("c", `quiet${i}`))];
+  const { drawn, counts } = drawByScore(events, reports(["loud", "other"]), { functions: 10, eventsPerFunction: 2, quiet: 4 }, random(1));
+  assert.deepEqual(counts, { loud: 7, loudFunctions: 3, drawnFunctions: 3, quiet: 20 });
+  const loud = drawn.filter((entry) => entry.set === "loud");
+  // Two of the five changes to a's function, and the only change to each of the other two.
+  assert.equal(loud.length, 4);
+  assert.deepEqual(loud.filter((entry) => entry.event.repo === "a" && entry.event.name === "loud").map((entry) => entry.weight), [2.5, 2.5]);
+  assert.equal(loud.every((entry) => entry.loudIn.join() === "rise"), true);
+  const quiet = drawn.filter((entry) => entry.set === "quiet");
+  assert.equal(quiet.length, 4);
+  assert.equal(quiet.every((entry) => entry.weight === 5 && entry.loudIn.length === 0), true);
+});
+
+test("when fewer loud functions are drawn than there are, each drawn event stands for the ones left out", () => {
+  const events = Array.from({ length: 12 }, (_, i) => event("a", `loud${i}`));
+  const { drawn } = drawByScore(events, () => ["snapshot"], { functions: 4, eventsPerFunction: 2, quiet: 3 }, random(2));
+  assert.equal(drawn.length, 4);
+  assert.equal(drawn.every((entry) => entry.weight === 3), true);
+});
+
+test("a draw by score takes no event twice, and the same seed gives the same sample", () => {
+  const events = [...many("a", "loud", 4), ...Array.from({ length: 30 }, (_, i) => event("b", `fn${i}`))];
+  const draw = () => drawByScore(events, reports(["loud", "fn3", "fn7"]), { functions: 2, eventsPerFunction: 1, quiet: 5 }, random(9)).drawn.map((entry) => entry.event.id);
+  assert.equal(new Set(draw()).size, draw().length);
+  assert.deepEqual(draw(), draw());
 });
