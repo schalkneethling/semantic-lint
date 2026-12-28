@@ -545,6 +545,26 @@ those. [Findings §31 and §32](docs/findings.md).
 `fixtures/<html|code>/<rule-id>/bad/` holds files in which every candidate should be reported, and `good/` files in
 which none should.
 
+### Measuring a change
+
+An experiment, not yet a feature: does a commit that changes a function and leaves its documentation
+comment alone make the comment false? `scripts/history/` mines such changes from the history of 64
+repositories, scores each one from both versions of the function, and has two independent labellers read
+a sample.
+
+```sh
+pnpm history:fetch                                   # the corpus: clones with their history, split in two by repository
+pnpm history:mine                                    # every such change, parser only
+pnpm history:classify --all --half development       # live: every change of one half scored five ways
+pnpm history:draw-loud --round 2 --half development  # the changes a score is high for, and a slice of the rest
+# hand each items-<n>.json to one Opus and one Fable labeller with scripts/history/labeller.md
+pnpm history:score --half development                # each score against the labels, and the decision rule
+```
+
+On the half of the repositories that nothing was chosen on, the combined score reported 120 of 10,392
+changes, and both labellers called 66% of those reports right. `doc-matches-function-next`, which reads
+only the new version, was right about 10% of its 183. [Findings §37](docs/findings.md).
+
 ## Releasing
 
 Publishing a GitHub release publishes the package to npm through `.github/workflows/publish.yml`, with no

@@ -1700,7 +1700,197 @@ What the rename did to the caches:
   asking the reader again, which cost $0.05 to $0.13 with Haiku for both corpora. The old verdicts are
   still on disk, and putting the old sentence back would match them again.
 
+## 37. Classifying a change: documentation a commit left behind
+
+Every rule so far reads a file as it stands. This section tests a different unit, the **change**: a commit
+alters a function's body and leaves the documentation comment above it untouched. The question is whether
+that commit made the comment false. A change that did is called **drift** here.
+
+**It works, on repositories nothing was chosen on.** A score built from the two versions of the function
+reported 120 of 10,392 changes. Two independent labellers called 66% of its reports drift, where the
+existing rule `doc-matches-function-next`, reading only the new version, was right about drift in 10% of its
+reports.
+
+The test was planned before any model was asked: a decision rule with three thresholds, a corpus split in
+two by repository, and one half left unread until everything else was fixed. Held-out data had not been
+set aside in any earlier section, and §31 and §32 showed why it is needed: a fix fitted to one sample did
+not carry to the next.
+
+### What was mined
+
+`scripts/history/fetch.ts` samples repositories as §22 does, with one difference: it keeps the whole
+history. 64 repositories, 32 JavaScript and 32 TypeScript, each with at least 40 documented functions and
+150 commits on its main line. The seed puts each repository in the **development** half or the **held-out**
+half, 32 each, before anything is mined. Only the manifest is committed.
+
+`scripts/history/mine.ts` walks each main line and keeps every **event**: one step that changes the body of
+a function the rule would classify and leaves its documentation comment as it was. No model is asked.
+
+| | Development | Held-out |
+| --- | --- | --- |
+| Steps of the main line read | 44,147 | 43,825 |
+| Events | 10,363 | 11,512 |
+| Events whose function fits in what the rule sends (6,000 characters) | 9,664 | 10,392 |
+| Events that history flags | 271 | 300 |
+
+History **flags** an event when somebody later rewrote the comment and left the function alone. A flag is
+a hint about where to look and never a label, because most such edits fix a typo or change a term.
+
+### The rule, fixed before any model was asked
+
+Build the feature if, on the held-out half, a score that sees the change:
+
+- has at least half of its reports called drift by both labellers ("right"),
+- reports at least half of the drift ("found"), and
+- ranks drift above other changes better than the snapshot rule does, by 0.10 or more of AUC. AUC is the
+  chance that a drift change scores above one that is not drift.
+
+Stop if no such score beats the snapshot rule's AUC, or the best AUC is under 0.75. Anything in between
+goes to a second reader (§33), on the development half only. The rule is `RULE` and `decide` in
+`scripts/history/scoring.ts`.
+
+### Five ways to score a change
+
+`scripts/history/arms.ts` turns a change into one number per **arm**, a way of scoring it:
+
+| Arm | What Jev is shown | The score |
+| --- | --- | --- |
+| `snapshot` | The function after the change | The rule's probability that the comment is contradicted. This is what the tool reports today. |
+| `rise` | The function before the change and the function after it, each as the rule sends it | The rule's probability after the change minus its probability before |
+| `bodies` | The comment, the body before and the body after | The answer to "Did the change make the documentation false?" |
+| `lines` | The comment, the lines that differ and the body after | The answer to the same question |
+| `combined` | Nothing new | The mean of `bodies`, `lines` and twice `rise`, with twice `rise` kept between 0 and 1 |
+
+`bodies` and `lines` are each multiplied by the rule's probability that the comment describes the function,
+as the rule's own finding is, so that the arms differ only in what is asked about the code.
+
+The three change-aware answers err on different changes. `rise` is high wherever the rule reads the new
+body as worse. `bodies` and `lines` are high wherever the change looks large beside the comment. A change
+all three score high is the likeliest to be drift, which is why their mean does better than any one.
+
+### Labels
+
+One Opus and one Fable labeller read every sampled change, following `scripts/history/labeller.md`. Each
+answers three things: was the comment true before the change, is it true after, and would a careful
+reviewer want the mismatch raised. A change counts as drift only when both labellers answer yes, no, yes.
+Three things were withheld from them: how the items were chosen, anything that happened to the code
+later, and every model answer.
+
+### Development: three rounds of learning what to measure
+
+**Drift is rare, and history's flag does little to find it.** The first draw (`history:draw`) took 138
+flagged and 138 other events. Both labellers called 7 of the 276 drift: 5 flagged and 2 not. Another 28
+were comments already false before the change, which the snapshot rule reports and which no commit under
+review caused. At that rate a held-out sample drawn the same way would have held about six drift cases,
+too few for any of the three thresholds.
+
+**So the sample is drawn by score.** Every event of the half is scored first (`history:classify --all`,
+about $1.70 for 9,664 events). A change is **loud** when at least one arm scores it at or above a line set
+low for the purpose (`DRAW_FROM`), and **quiet** when none does. `history:draw-loud` draws loud changes by
+lot, function by function, plus 60 quiet ones, and each drawn change carries the number of changes it
+stands for. 585 development events were loud, and 287 of them were labelled.
+
+**A result on seven cases did not hold.** On the first 276, `rise` at 0.3 reported six changes and five
+were drift. On the 287 loud changes it was right 45% of the time.
+
+| Arm, and the score it reports from | Changes reported, of 9,664 | Right | Found | AUC |
+| --- | --- | --- | --- | --- |
+| `snapshot` at 0.8 | 168 | 10% | 19% | 0.44 |
+| `rise` at 0.3 | 74 | 45% | 35% | 0.74 |
+| `bodies` at 0.8 | 77 | 45% | 35% | 0.79 |
+| `lines` at 0.8 | 52 | 64% | 31% | 0.77 |
+| `combined` at 0.55 | 105 | 57% | 57% | 0.85 |
+
+The combined arm and its cut of 0.55 were chosen on these labels, so this table is not a test of them.
+
+**Then everything was frozen.** One commit fixed the combined arm, every arm's cut, the scorer
+(`scripts/history/score.ts`) and the labellers' instructions. It also fixed how "found" is counted: among
+loud changes. The plan had said "half of the labelled drift", written when the sample was to be drawn at
+random. With a sample drawn by score, one drift case in the quiet slice would stand for more than a
+hundred, so the slice is reported as a limit on what the arms miss and is not part of the rule.
+
+### Held-out, scored once
+
+10,392 events were scored for about $1.84 (43.7 million input tokens, 35,653 requests). 641 were loud; 285
+of them and 60 quiet ones were labelled. The labellers agreed on whether a change was drift for 336 of the
+345. The scorer then ran once, on the code as frozen.
+
+| Arm, and the score it reports from | Changes reported, of 10,392 | Right | Right by either labeller | Found | AUC |
+| --- | --- | --- | --- | --- | --- |
+| `snapshot` at 0.8 | 183 | 10% | 11% | 14% | 0.57 |
+| `rise` at 0.3 | 98 | 61% | 64% | 51% | 0.80 |
+| `bodies` at 0.8 | 75 | 74% | 77% | 52% | 0.81 |
+| `lines` at 0.8 | 55 | 78% | 82% | 38% | 0.81 |
+| `combined` at 0.55 | 120 | 66% | 72% | 71% | 0.91 |
+
+The frozen arm against the rule. The range is where nine in ten redraws of the labelled changes fall:
+
+| Measure | Held-out | Range | Needed to build | Development |
+| --- | --- | --- | --- | --- |
+| Right | 66% | 56% to 76% | at least 50% | 57% |
+| Found, of the drift in loud changes | 71% | 61% to 81% | at least 50% | 57% |
+| AUC | 0.91 | 0.87 to 0.94 | the snapshot rule's 0.57 plus 0.10 | 0.85 |
+
+**Under the rule: build.** All three thresholds are met, and the low end of each range is above its
+threshold. The arm did better on the half it had never seen than on the half it was chosen on, which is
+the opposite of what fitting to a sample produces.
+
+**The snapshot rule is not wrong; it answers another question.** 88% of its held-out reports are comments
+both labellers call false after the change. Only 10% became false in that change, so someone reviewing a
+commit gets one report about the commit for every nine about something else.
+
+**Each single arm is more precise than the mean and finds less.** `lines` is right 78% of the time and
+finds 38% of the drift. The mean gives up 12 points of precision for 33 points of drift found.
+
+It costs about $0.18 per thousand changes: the rule on both versions and the two questions, about 4,200
+input tokens a change.
+
+### Cautions
+
+- **"Found" leaves out quiet changes.** None of the 60 quiet changes was drift. Sixty is a small sample
+  of 9,751, and it still allows a rate of up to 6%, or 581 drift changes that no arm reports. The 71% is a
+  share of the drift among the 641 loud changes.
+- **AUC is measured among loud changes too.** The loud changes include every change the snapshot rule
+  scores at 0.8 or more, most of them not drift, which lowers its AUC there.
+  On the first 276 development changes, drawn without any score, its AUC was 0.80 against 0.96 and 0.97
+  for `bodies` and `lines`, with seven drift cases.
+- **One repository gave 101 of the 285 loud changes.** Without it the arm is right 76% of the time, finds
+  70% and has an AUC of 0.90. On that repository alone: 52%, 74%, 0.91. The result does not rest on it,
+  and precision varies by project. This check was made after scoring, by a script that is not in the
+  repository.
+- **The labellers are models.** No person has read a sample of their labels.
+- **The instructions changed between the halves.** On development some labellers read "worth raising" as
+  "the comment should be corrected" and answered no when the change had broken the code. The frozen
+  instructions say yes either way. That may be part of why held-out precision is higher.
+- **The ranges are a little narrow.** They redraw labelled changes one by one, and two events of one
+  function are not independent.
+- **The held-out half is spent.** Any later change to the arm, its cut or the instructions needs
+  repositories nobody has scored.
+- JavaScript and TypeScript only, on functions of up to 6,000 characters, at Jev 1.14.
+
+### Not built
+
+Nothing here is in the CLI. The scripts read two versions of a file from a clone; the tool reads a working
+tree. What the feature needs is the previous version of each changed function whose comment the change
+left alone, which `--changed` and `--since` already have a git range for.
+
+```sh
+pnpm history:fetch                                   # the corpus: clones with their history, and the manifest that splits them
+pnpm history:mine                                    # every event, parser only
+pnpm history:classify --all --half development       # live: one score per arm for every event of the half
+pnpm history:draw-loud --round 2 --half development  # loud changes by lot, and a quiet slice
+# hand each items-<n>.json to one Opus and one Fable labeller with scripts/history/labeller.md
+pnpm history:score --half development                # the table per arm, and the decision rule on the frozen arm
+```
+
 ## Open questions
+
+- Classifying a change (§37) in the tool itself: where the previous version comes from, what a report
+  says, and whether a second reader (§33) lifts 66% further. Any change to the frozen score needs fresh
+  repositories to test it.
+- How much drift the arms of §37 never score high. The quiet slice allows up to 6%, and settling it needs
+  several hundred quiet changes labelled, or labels from another source.
+- The labellers of §37 against a person, on a sample of the held-out changes.
 
 - The plugin (`plugin/`) on a real project: how often the agent's outcome for a finding (fixed, suppressed,
   rejected, left) matches what an independent reader says, since an agent may defend code it just wrote.
