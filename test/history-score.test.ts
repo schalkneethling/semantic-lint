@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { random } from "../scripts/corpus/github.ts";
 import { isDrift, isLabel, labelledBefore, readLabels, type Label } from "../scripts/history/labels.ts";
-import { auc, decide, interval, share, upperBound, type Row } from "../scripts/history/scoring.ts";
+import { auc, byRepository, decide, interval, share, upperBound, type Row } from "../scripts/history/scoring.ts";
 
 const label = (before: Label["before"], after: Label["after"], worth: Label["worth"]): Label => ({ id: "d1", before, after, worth, note: "" });
 
@@ -74,6 +74,38 @@ test("the decision rule: build, stop, or try a second reader", () => {
   assert.equal(decide({ ...arm, right: 0.4, auc: 0.74 }, 0.51), "stop");
   assert.equal(decide({ ...arm, auc: 0.8 }, 0.8), "stop");
   assert.equal(decide({ ...arm, auc: 0.8 }, 0.85), "stop");
+});
+
+// The weight tells the rows apart.
+const from = (repo: string, weight: number) => ({ ...row(weight, 0.9, 2), repo });
+const samplesOf = (rows: ReturnType<typeof from>[]) => byRepository(rows).map(({ sample, rows: mine }) => [sample, mine.map((each) => each.weight)]);
+
+test("the samples by repository leave out the largest, keep it alone, and leave out the two largest", () => {
+  assert.deepEqual(samplesOf([from("a", 1), from("b", 2), from("c", 3), from("b", 4), from("c", 5), from("c", 6)]), [
+    ["all loud changes", [1, 2, 3, 4, 5, 6]],
+    ["without the largest repository", [1, 2, 4]],
+    ["the largest repository alone", [3, 5, 6]],
+    ["without the two largest repositories", [1]],
+  ]);
+});
+
+test("of two repositories with as many changes, the one met first is the larger", () => {
+  assert.deepEqual(samplesOf([from("c", 1), from("b", 2), from("a", 3), from("a", 4), from("b", 5)]), [
+    ["all loud changes", [1, 2, 3, 4, 5]],
+    ["without the largest repository", [1, 3, 4]],
+    ["the largest repository alone", [2, 5]],
+    ["without the two largest repositories", [1]],
+  ]);
+});
+
+test("a sample with no repository to hold is returned empty", () => {
+  assert.deepEqual(samplesOf([from("a", 1), from("a", 2)]), [
+    ["all loud changes", [1, 2]],
+    ["without the largest repository", []],
+    ["the largest repository alone", [1, 2]],
+    ["without the two largest repositories", []],
+  ]);
+  assert.deepEqual(samplesOf([]).map(([, weights]) => weights), [[], [], [], []]);
 });
 
 test("labels are read per labeller, and an event counts as labelled before only when every labeller has it", () => {

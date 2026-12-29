@@ -1859,8 +1859,8 @@ input tokens a change.
   for `bodies` and `lines`, with seven drift cases.
 - **One repository gave 101 of the 285 loud changes.** Without it the arm is right 76% of the time, finds
   70% and has an AUC of 0.90. On that repository alone: 52%, 74%, 0.91. The result does not rest on it,
-  and precision varies by project. This check was made after scoring, by a script that is not in the
-  repository.
+  and precision varies by project. This check was made after scoring and is not part of the rule
+  (`pnpm history:score --half held-out --by-repository`).
 - **The labellers are models.** No person has read a sample of their labels.
 - **The instructions changed between the halves.** On development some labellers read "worth raising" as
   "the comment should be corrected" and answered no when the change had broken the code. The frozen

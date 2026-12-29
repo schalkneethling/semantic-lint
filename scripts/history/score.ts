@@ -2,7 +2,10 @@
 // to the frozen arm. It needs every event of the half scored (`classify.ts --all`), a round drawn by score
 // (`draw-loud.ts`) and two labellers' labels beside it.
 //
-//   node scripts/history/score.ts [--corpus corpus-history] [--half development] [--round <drawn by score>]
+//   node scripts/history/score.ts [--corpus corpus-history] [--half development] [--round <drawn by score>] [--by-repository]
+//
+// --by-repository adds the frozen arm's numbers with and without the repositories that hold the most loud
+// changes. It is not part of the decision rule.
 //
 // What is measured, and on what:
 //
@@ -25,10 +28,10 @@ import { parseArgs } from "node:util";
 import { random } from "../corpus/github.ts";
 import { DRAW_FROM, FROZEN_ARM, REPORT_FROM, SCORED_ARMS, withCombined, type Scores, type ScoredArm } from "./arms.ts";
 import { isDrift, readLabels, roundsOf, type Label } from "./labels.ts";
-import { auc, decide, interval, RULE, share, upperBound, type ArmResult, type Row } from "./scoring.ts";
+import { auc, byRepository, decide, interval, RULE, share, upperBound, type ArmResult, type Row } from "./scoring.ts";
 
 const { values } = parseArgs({
-  options: { corpus: { type: "string", default: "corpus-history" }, half: { type: "string", default: "development" }, round: { type: "string" } },
+  options: { corpus: { type: "string", default: "corpus-history" }, half: { type: "string", default: "development" }, round: { type: "string" }, "by-repository": { type: "boolean", default: false } },
 });
 if (values.half !== "development" && values.half !== "held-out") throw new Error("--half takes development or held-out.");
 const rounds = `${values.corpus}/rounds`;
@@ -143,3 +146,23 @@ console.log(`Every labelled round together: ${once.length} changes, ${pooled.len
 
 const outcome = decide(frozen, snapshot.auc);
 console.log(`\nUnder the decision rule: ${outcome}.${values.half === "development" ? " The arm and its cut were chosen on these labels, so this is what the held-out half has to repeat, not the test." : ""}`);
+
+if (values["by-repository"]) {
+  console.log(`\nHow much of the frozen arm's result rests on one repository: its numbers on the round's loud changes, with and without the repositories that hold the most of them. Not part of the decision rule.`);
+  console.log(`The loud changes come from ${new Set(loud.map((row) => row.repo)).size} repositories.`);
+  console.table(
+    byRepository(loud).map(({ sample, rows: mine }) => {
+      const result = resultOf(mine, FROZEN_ARM);
+      return {
+        sample,
+        labelled: mine.length,
+        reports: count(mine, reports(FROZEN_ARM)),
+        "drift, both labellers": count(mine, isDriftRow),
+        right: two(result.right),
+        found: two(result.found),
+        AUC: two(result.auc),
+        "snapshot AUC": two(auc(mine, (row) => row.scores.snapshot)),
+      };
+    }),
+  );
+}

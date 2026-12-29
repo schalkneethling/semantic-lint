@@ -73,6 +73,22 @@ export function interval(rows: Row[], statistic: (sample: Row[]) => number, next
   return [values[Math.floor(values.length * 0.05)] ?? Number.NaN, values[Math.min(values.length - 1, Math.floor(values.length * 0.95))] ?? Number.NaN];
 }
 
+/**
+ * The changes with and without the repositories that hold the most of them, to see how much of a result
+ * rests on one. Of two that hold as many, the one met first counts as the larger. No sample is named after
+ * its repository, because nothing printed may say which it is.
+ */
+export function byRepository<T extends Row & { repo: string }>(rows: T[]): { sample: string; rows: T[] }[] {
+  // The sort is stable, so a tie keeps the order the repositories were met in.
+  const [largest, second] = [...Map.groupBy(rows, (row) => row.repo)].sort(([, a], [, b]) => b.length - a.length).map(([repo]) => repo);
+  return [
+    { sample: "all loud changes", rows },
+    { sample: "without the largest repository", rows: rows.filter((row) => row.repo !== largest) },
+    { sample: "the largest repository alone", rows: rows.filter((row) => row.repo === largest) },
+    { sample: "without the two largest repositories", rows: rows.filter((row) => row.repo !== largest && row.repo !== second) },
+  ];
+}
+
 /** What an arm's reports come to on one sample. */
 export interface ArmResult {
   /** The share of its reports that both labellers call drift. */
