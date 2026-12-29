@@ -966,6 +966,9 @@ comment. Reports fell from 17% to 10% of candidates.
 The sample the labellers see is 72 items, drawn across repositories as well as kinds so that no house style can
 dominate a rule.
 
+There is no section 23. It held the working rules for writing a Jev lint, which are now §30, and the
+sections after it kept their numbers because the README and commit messages refer to them.
+
 ## 24. Jev 1.14, and a panel of model labellers
 
 On 2026-11-20 the SDK moved to 0.7.0 and the model pin to `jev-1.14.0`. The rule thresholds had been tuned
