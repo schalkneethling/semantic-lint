@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { random } from "../scripts/corpus/github.ts";
-import { isDrift, isLabel, labelledBefore, readLabels, type Label } from "../scripts/history/labels.ts";
+import { isDrift, isLabel, isLabelledRound, labelledBefore, readLabels, type Label } from "../scripts/history/labels.ts";
 import { auc, byRepository, decide, interval, share, upperBound, type Row } from "../scripts/history/scoring.ts";
 
 const label = (before: Label["before"], after: Label["after"], worth: Label["worth"]): Label => ({ id: "d1", before, after, worth, note: "" });
@@ -51,6 +51,13 @@ test("the highest rate that finding so few in a sample still allows", () => {
   assert.equal(Math.abs(upperBound(0, 60) - (1 - 0.025 ** (1 / 60))) < 1e-6, true);
   assert.equal(Math.abs(upperBound(1, 185) - 0.0297) < 0.0005, true);
   assert.equal(upperBound(5, 5), 1);
+  // What summing the terms outside the log domain gave, while they still fitted in a float.
+  assert.equal(Math.abs(upperBound(3, 20) - 0.37892682654531396) < 1e-12, true);
+});
+
+test("the highest rate holds for a large sample, where the first term is too small for a float", () => {
+  const bound = upperBound(1000, 2000);
+  assert.equal(bound > 0.52 && bound < 0.53, true);
 });
 
 test("an interval comes from drawing the labelled changes again, and the same seed gives the same interval", () => {
@@ -134,4 +141,15 @@ test("labels are read per labeller, and an event counts as labelled before only 
 
   writeFileSync(join(rounds, "draw-2", "held-out", "labels-fable-1.json"), JSON.stringify([{ id: "h2-3", before: "yes", after: "perhaps", worth: "no" }]));
   assert.throws(() => readLabels(join(rounds, "draw-2", "held-out")), /labels-fable-1\.json/);
+});
+
+test("a round is labelled when it has labels of its own, or every change in it was labelled in an earlier round", () => {
+  const fresh = {};
+  const carried = { labelledAs: { round: "1", id: "h1" } };
+  assert.equal(isLabelledRound(2, [fresh, carried]), true);
+  // One labeller is enough to count the round, so the scorer can then say that it needs two.
+  assert.equal(isLabelledRound(1, [fresh]), true);
+  assert.equal(isLabelledRound(0, [carried, carried]), true);
+  assert.equal(isLabelledRound(0, [fresh, carried]), false);
+  assert.equal(isLabelledRound(0, []), false);
 });

@@ -55,6 +55,14 @@ export function roundsOf(rounds: string, half: string): { round: string; dir: st
 }
 
 /**
+ * Whether a round has been labelled, from the number of labellers with labels beside it and its sample. A
+ * change answered in an earlier round is not put to the labellers again, so a round of only such changes
+ * holds no labels of its own.
+ */
+export const isLabelledRound = (labellers: number, sample: { labelledAs?: unknown }[]): boolean =>
+  labellers > 0 || (sample.length > 0 && sample.every(({ labelledAs }) => labelledAs !== undefined));
+
+/**
  * The events an earlier round put before the labellers and every labeller answered: where those labels
  * are, by event id. A round that was drawn and not labelled holds none, so its events are drawn afresh.
  */

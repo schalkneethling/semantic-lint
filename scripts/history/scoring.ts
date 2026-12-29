@@ -39,20 +39,22 @@ export function auc(rows: Row[], score: (row: Row) => number): number {
  */
 export function upperBound(found: number, n: number): number {
   if (found >= n) return 1;
-  // The chance of `found` or fewer at rate p, summed term by term.
-  const atMost = (p: number) => {
-    let term = (1 - p) ** n;
+  // The log of the chance of `found` or fewer at rate p, summed term by term. The terms stay logs because
+  // the first, (1 - p) ** n, is too small for a float in a large sample, and every later one comes from it.
+  const logAtMost = (p: number) => {
+    const logOdds = Math.log(p) - Math.log1p(-p);
+    let term = n * Math.log1p(-p);
     let sum = term;
     for (let k = 0; k < found; k++) {
-      term *= ((n - k) / (k + 1)) * (p / (1 - p));
-      sum += term;
+      term += Math.log((n - k) / (k + 1)) + logOdds;
+      sum = Math.max(sum, term) + Math.log1p(Math.exp(-Math.abs(sum - term)));
     }
     return sum;
   };
   let [low, high] = [0, 1];
   for (let step = 0; step < 60; step++) {
     const middle = (low + high) / 2;
-    if (atMost(middle) > 0.025) low = middle;
+    if (logAtMost(middle) > Math.log(0.025)) low = middle;
     else high = middle;
   }
   return high;

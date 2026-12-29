@@ -27,7 +27,7 @@ import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { random } from "../corpus/github.ts";
 import { DRAW_FROM, FROZEN_ARM, REPORT_FROM, SCORED_ARMS, withCombined, type Scores, type ScoredArm } from "./arms.ts";
-import { isDrift, readLabels, roundsOf, type Label } from "./labels.ts";
+import { isDrift, isLabelledRound, readLabels, roundsOf, type Label } from "./labels.ts";
 import { auc, byRepository, decide, interval, RULE, share, upperBound, type ArmResult, type Row } from "./scoring.ts";
 
 const { values } = parseArgs({
@@ -54,8 +54,9 @@ const { scored } = JSON.parse(readFileSync(`${rounds}/population/${values.half}/
 const scoresOf = new Map(scored.map((entry) => [entry.id, withCombined(entry.scores)]));
 
 const drawn = roundsOf(rounds, values.half).map(({ round, dir }) => ({ round, labels: [...readLabels(dir).values()], ...(JSON.parse(readFileSync(`${dir}/sample.json`, "utf8")) as Sample) }));
-const labelled = drawn.filter(({ labels }) => labels.length > 0);
-for (const { round, labels } of labelled) if (labels.length !== 2) throw new Error(`Round ${round} has ${labels.length} labeller(s). The scoring is for two.`);
+const labelled = drawn.filter(({ labels, sample }) => isLabelledRound(labels.length, sample));
+// A round with no labels of its own takes every answer from earlier rounds, so there is no pair to check.
+for (const { round, labels } of labelled) if (labels.length !== 0 && labels.length !== 2) throw new Error(`Round ${round} has ${labels.length} labeller(s). The scoring is for two.`);
 const labelsOf = new Map(labelled.map(({ round, labels }) => [round, labels]));
 
 const lacking: string[] = [];
@@ -85,7 +86,7 @@ if (JSON.stringify(draw.drawFrom) !== JSON.stringify(DRAW_FROM)) throw new Error
 const two = (value: number) => (Number.isNaN(value) ? "" : value.toFixed(2));
 const count = <T>(items: T[], is: (item: T) => boolean) => items.filter(is).length;
 
-console.log(`Half: ${values.half}. Labelled rounds: ${labelled.map((each) => each.round).join(", ")}.${drawn.length > labelled.length ? ` Drawn and not labelled, so left out: ${drawn.filter(({ labels }) => labels.length === 0).map((each) => each.round).join(", ")}.` : ""}`);
+console.log(`Half: ${values.half}. Labelled rounds: ${labelled.map((each) => each.round).join(", ")}.${drawn.length > labelled.length ? ` Drawn and not labelled, so left out: ${drawn.filter((each) => !labelled.includes(each)).map((each) => each.round).join(", ")}.` : ""}`);
 console.table(
   [...Map.groupBy(rows, (row) => `${row.round} ${row.set}`)].map(([set, mine]) => ({
     "round and set": set,
