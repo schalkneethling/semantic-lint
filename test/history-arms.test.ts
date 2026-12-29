@@ -89,7 +89,8 @@ test("of two candidates alike in name, body and documentation, the one on the re
   // A candidate's words start where its documentation does, which is above the line it is reported at.
   const documented = at(44, 40);
   assert.equal(onLine([inFirstClass, documented], 40), documented);
-  // No line to go by, or no candidate on it: the first, as before the line was compared.
+  // No line to go by, or no candidate on it: the first, as before the line was compared. The classifier
+  // rarely has a candidate for a change with no line, because it asks only about functions on a recorded one.
   assert.equal(onLine([inFirstClass, inSecondClass], undefined), inFirstClass);
   assert.equal(onLine([inFirstClass, inSecondClass], 99), inFirstClass);
   assert.equal(onLine([], 10), undefined);

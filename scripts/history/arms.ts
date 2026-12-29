@@ -83,8 +83,11 @@ export type ViewName = keyof typeof views;
 /**
  * Of the candidates that match a function by its name, body and documentation, the one whose words start on
  * `line`. Two functions of one file can match all three, in two classes, and differ in their parameters.
- * The line is a preference and not a condition: a function whose line could not be found again takes the
- * first, as does one the rule places a line away.
+ * The line is a preference and not a condition, so a candidate the rule places a line away is still taken.
+ *
+ * A change with no recorded line seldom gets this far. The classifier has the rule read only the functions
+ * on a recorded line, so that change has a candidate only when another change names a line inside the same
+ * function of the same file, and is otherwise left unscored.
  */
 export const onLine = <T extends { candidate: Pick<Candidate, "loc"> }>(alike: T[], line: number | undefined): T | undefined =>
   alike.find(({ candidate }) => (candidate.loc.lines?.first ?? candidate.loc.line) === line) ?? alike[0];
