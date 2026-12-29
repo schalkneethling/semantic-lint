@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { refIn } from "../src/engine/batch.ts";
 import { limits } from "../src/rules/limits.ts";
-import { ARMS, combinedOf, DRAW_FROM, loudIn, REPORT_FROM, reportedBy, scoresOf, views, type Change, type ViewName } from "../scripts/history/arms.ts";
+import { ARMS, combinedOf, DRAW_FROM, loudIn, onLine, REPORT_FROM, reportedBy, scoresOf, views, type Change, type ViewName } from "../scripts/history/arms.ts";
 
 const change: Change = {
   name: "connect",
@@ -79,4 +79,18 @@ test("every arm reports from at or above the line its changes were drawn from, s
 test("a change is reported by the arms that score it at or above their cut", () => {
   assert.deepEqual(reportedBy({ snapshot: 0.8, rise: 0.29, bodies: 0.8, lines: 0.2 }), ["snapshot", "bodies"]);
   assert.deepEqual(reportedBy({ snapshot: 0.2, rise: 0.3, bodies: 0.7, lines: 0.7 }), ["rise", "combined"]);
+});
+
+test("of two candidates alike in name, body and documentation, the one on the recorded line is taken", () => {
+  const at = (line: number, first?: number) => ({ candidate: { loc: { line, col: 1, ...(first !== undefined && { lines: { first, last: line + 9 } }) } } });
+  const [inFirstClass, inSecondClass] = [at(10), at(40)];
+  assert.equal(onLine([inFirstClass, inSecondClass], 40), inSecondClass);
+  assert.equal(onLine([inFirstClass, inSecondClass], 10), inFirstClass);
+  // A candidate's words start where its documentation does, which is above the line it is reported at.
+  const documented = at(44, 40);
+  assert.equal(onLine([inFirstClass, documented], 40), documented);
+  // No line to go by, or no candidate on it: the first, as before the line was compared.
+  assert.equal(onLine([inFirstClass, inSecondClass], undefined), inFirstClass);
+  assert.equal(onLine([inFirstClass, inSecondClass], 99), inFirstClass);
+  assert.equal(onLine([], 10), undefined);
 });

@@ -80,6 +80,15 @@ export const views = {
 
 export type ViewName = keyof typeof views;
 
+/**
+ * Of the candidates that match a function by its name, body and documentation, the one whose words start on
+ * `line`. Two functions of one file can match all three, in two classes, and differ in their parameters.
+ * The line is a preference and not a condition: a function whose line could not be found again takes the
+ * first, as does one the rule places a line away.
+ */
+export const onLine = <T extends { candidate: Pick<Candidate, "loc"> }>(alike: T[], line: number | undefined): T | undefined =>
+  alike.find(({ candidate }) => (candidate.loc.lines?.first ?? candidate.loc.line) === line) ?? alike[0];
+
 /** What the snapshot rule made of the function on one side of the change. */
 export interface Side {
   /** The rule's probability that the documentation is contradicted, as a report would carry it. */

@@ -21,9 +21,9 @@ import type { Classification } from "../../src/engine/types.ts";
 import rule from "../../src/rules/code/doc-matches-function-next.ts";
 import { clip } from "../../src/rules/code/shared.ts";
 import { paced } from "../corpus/paced.ts";
-import { ARMS, scoresOf, views, type Change, type Scores, type Side, type ViewName } from "./arms.ts";
+import { ARMS, onLine, scoresOf, views, type Change, type Scores, type Side, type ViewName } from "./arms.ts";
 import type { MinedRepo } from "./events.ts";
-import { fitsTheRule, reader, type Shown } from "./shown.ts";
+import { fitsTheRule, reader, type Shown, type Version } from "./shown.ts";
 
 const { values } = parseArgs({
   options: {
@@ -59,6 +59,11 @@ function toSide(j: Classification): Side {
 }
 
 /** One view's answer about one change: from the cache, or asked. Absent only when the cache is all there is. */
+// Two changes can be one change: a file kept in two packages, or a merge made twice. Asked at the same moment,
+// each got an answer of its own and the cache kept one of them, so a replay from the cache did not give the
+// scores of the run that filled it. They share one request, as two candidates alike do in the engine.
+const inFlight = new Map<string, Promise<number>>();
+
 async function madeFalse(view: ViewName, change: Change): Promise<number | undefined> {
   const data = views[view].data(change);
   // The state a lint run sends for one candidate, so that the question names its fields the same way.
@@ -68,12 +73,21 @@ async function madeFalse(view: ViewName, change: Change): Promise<number | undef
   const hit = cache.get(key) as NoulResponse | undefined;
   if (hit !== undefined) return (stats.cacheHits++, hit.noul);
   if (cacheOnly) return undefined;
-  const result = await ask(state, { q0: question });
-  stats.requests++;
-  stats.inputTokens += result.usage.input_tokens ?? 0;
-  const answer = result.answers.q0 as NoulResponse;
-  cache.set(key, answer);
-  return answer.noul;
+  const asked = async (): Promise<number> => {
+    try {
+      const result = await ask(state, { q0: question });
+      stats.requests++;
+      stats.inputTokens += result.usage.input_tokens ?? 0;
+      const answer = result.answers.q0 as NoulResponse;
+      cache.set(key, answer);
+      return answer.noul;
+    } finally {
+      inFlight.delete(key);
+    }
+  };
+  const pending = inFlight.get(key) ?? asked();
+  inFlight.set(key, pending);
+  return pending;
 }
 
 interface Scored {
@@ -113,13 +127,17 @@ async function score(inputs: Input[]): Promise<void> {
    * The rule's classification of the function in one version of its file. Other functions can be classified
    * with it: one that encloses it, or one changed in the same step. A layout-only difference in the
    * documentation between the two versions is not a change to it, so the words are compared without layout.
+   * Where two functions of the file match all three, the line says which one the change is about.
    */
-  const sideOf = (input: Input, path: string, body: string): Classification | undefined =>
-    (classified.get(path) ?? []).find((j) => j.candidate.data.name === input.name && j.candidate.data.body === clip(body) && words(j.candidate.data.documentation) === words(input.documentation));
+  const sideOf = (input: Input, version: Version, body: string): Classification | undefined =>
+    onLine(
+      (classified.get(version.path) ?? []).filter((j) => j.candidate.data.name === input.name && j.candidate.data.body === clip(body) && words(j.candidate.data.documentation) === words(input.documentation)),
+      version.line,
+    );
 
   const results = await pool(
     inputs.map((input) => async (): Promise<Scored | undefined> => {
-      const [before, after] = [sideOf(input, input.before.path, input.bodyBefore), sideOf(input, input.after.path, input.bodyAfter)];
+      const [before, after] = [sideOf(input, input.before, input.bodyBefore), sideOf(input, input.after, input.bodyAfter)];
       // A change with an arm missing is left out whole: an arm scored on fewer changes cannot be compared.
       if (!before || !after) return undefined;
       // The parameter list comes from what the rule sent, so that every arm describes the function the same way.
