@@ -553,7 +553,7 @@ repositories, scores each one from both versions of the function, and has two in
 a sample.
 
 ```sh
-pnpm history:fetch                                   # the corpus: clones with their history, split in two by repository
+pnpm history:fetch                                   # restores the clones the manifest records, split in two by repository; --fresh draws a new corpus
 pnpm history:mine                                    # every such change, parser only
 pnpm history:classify --all --half development       # live: every change of one half scored five ways
 pnpm history:draw-loud --round 2 --half development  # the changes a score is high for, and a slice of the rest
