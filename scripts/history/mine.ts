@@ -9,7 +9,7 @@
 // repository that cannot be read then costs its own events and nobody else's. The events quote other
 // people's code, so they are written to a gitignored path.
 import { execFile, execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { parseArgs, promisify } from "node:util";
 import { type Commit, type History, isHandWritten, isMinedPath, mine, type MinedRepo } from "./events.ts";
@@ -107,6 +107,9 @@ if (values.clone) {
         await run(process.execPath, [import.meta.filename, "--clone", `${values.clones}/${name}`, "--repo", name.replace("__", "/"), "--out", file, "--max-commits", values["max-commits"]], { timeout: MINE_TIMEOUT });
         mined.push(JSON.parse(readFileSync(file, "utf8")) as MinedRepo);
       } catch (error) {
+        // The later steps read every file under --out, so neither what an earlier run wrote for this
+        // repository nor a part of what this one wrote may stay.
+        rmSync(file, { force: true });
         failed.push(`${name}: ${String((error as Error).message).split("\n")[0]}`);
       }
       console.error(`${mined.length + failed.length} of ${clones.length}: ${name}`);
@@ -124,5 +127,5 @@ if (values.clone) {
   const edits = Map.groupBy(later, (event) => (event.later!.withCode ? "with the code" : event.later!.edit));
   console.log(`\nEvents whose documentation was edited later: ${later.length}. ${[...edits].map(([edit, events]) => `${edit}: ${events.length}`).join(", ")}.`);
   console.log(`Parse failures: ${mined.reduce((sum, { counts }) => sum + counts.parseFailures, 0)}. Names shared by two functions in a file, counted once for each version of the file: ${mined.reduce((sum, { counts }) => sum + counts.ambiguous, 0)}.`);
-  if (failed.length > 0) console.log(`\nFailed, with no events written:\n${failed.join("\n")}`);
+  if (failed.length > 0) console.log(`\nFailed, with no events written and any from an earlier run removed:\n${failed.join("\n")}`);
 }

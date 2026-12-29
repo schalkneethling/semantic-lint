@@ -18,7 +18,7 @@ import { parseArgs } from "node:util";
 import { random } from "../corpus/github.ts";
 import type { MinedRepo } from "./events.ts";
 import { drawEvents } from "./sample.ts";
-import { fitsTheRule, reader, writeItems } from "./shown.ts";
+import { assertChunkSize, fitsTheRule, reader, writeItems } from "./shown.ts";
 
 const { values } = parseArgs({
   options: {
@@ -34,6 +34,8 @@ const { values } = parseArgs({
 const SPLITS = ["development", "held-out"] as const;
 const options = { functionsPerRepo: Number(values.functions), eventsPerFunction: Number(values.events) };
 const seed = Number(values.seed ?? values.round);
+const chunkSize = Number(values["chunk-size"]);
+assertChunkSize(chunkSize);
 const root = `${values.corpus}/rounds/draw-${values.round}`;
 // Labels are written beside a sample. A second draw over it would leave them describing other events.
 if (existsSync(root)) throw new Error(`${root} exists. A sample that may have been labelled is not drawn again: use another --round.`);
@@ -56,7 +58,7 @@ for (const split of SPLITS) {
 
   // The id says which half and nothing else: not the repository, the commit, or the set.
   const sample = drawn.map(({ event, set, weight }, at) => ({ id: `${split === "development" ? "d" : "h"}${at + 1}`, set, weight, event }));
-  const { chunks, lineNotFound } = await writeItems(dir, sample, Number(values["chunk-size"]), shown);
+  const { chunks, lineNotFound } = await writeItems(dir, sample, chunkSize, shown);
   writeFileSync(`${dir}/sample.json`, `${JSON.stringify({ round: values.round, seed, split, options, population: { events: events.length, flagged: events.filter((event) => event.flagged).length, tooLong: all.length - events.length }, cells, sample }, null, 1)}\n`);
 
   const of = (set: "flagged" | "random") => drawn.filter((item) => item.set === set);

@@ -86,11 +86,20 @@ export function reader(corpus: string): { shown(event: Event): Promise<Shown>; c
 }
 
 /**
+ * A chunk size of 0 would write empty item files without end, and one that is not a number would write none.
+ * The draw commands ask this before their first write, so that a mistyped size leaves no half-drawn round.
+ */
+export function assertChunkSize(size: number): void {
+  if (!Number.isInteger(size) || size < 1) throw new Error(`--chunk-size takes a positive whole number, not ${size}.`);
+}
+
+/**
  * Writes what a labeller reads under `dir`: both versions of each event's file under `files/<id>/`, and
  * `items-<n>.json`, `chunkSize` items to a file. An item names its id and nothing else about where the
  * event came from: not the repository, the commit, or why it was drawn.
  */
 export async function writeItems(dir: string, entries: { id: string; event: Event }[], chunkSize: number, shown: (event: Event) => Promise<Shown>): Promise<{ chunks: number; lineNotFound: number }> {
+  assertChunkSize(chunkSize);
   const items = [];
   for (const { id, event } of entries) {
     const { before, after, ...words } = await shown(event);
