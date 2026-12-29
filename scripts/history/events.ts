@@ -129,6 +129,10 @@ const INNER_COMMENT = /\/\*[\s\S]*?\*\/|(?<![:"'`\\])\/\/.*$/gm;
  * A body reduced to what a formatter leaves alone: no comments, no spacing around punctuation, one kind of
  * quote, no semicolons or trailing commas. Two bodies that reduce to the same text differ only in layout, and
  * a step that only reformats a function is not a change to what it does.
+ *
+ * It works on the text and not on tokens, so it reduces the inside of a string literal as well: `"a + b"`
+ * and `"a+b"` come out the same, and a step that changes only that is not mined. The experiment's counts
+ * were made with it as it is (findings §37).
  */
 export const layoutFree = (body: string): string =>
   // A semicolon becomes a space, not nothing: `a;` and `b` on two lines would otherwise join into `ab`,

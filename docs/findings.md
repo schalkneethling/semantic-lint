@@ -1724,7 +1724,8 @@ not carry to the next.
 `scripts/history/fetch.ts` samples repositories as §22 does, with one difference: it keeps the whole
 history. 64 repositories, 32 JavaScript and 32 TypeScript, each with at least 40 documented functions and
 150 commits on its main line. The seed puts each repository in the **development** half or the **held-out**
-half, 32 each, before anything is mined. Only the manifest is committed.
+half, 32 each, before anything is mined. Only the manifest is committed, and it is what brings the
+corpus back: the same seed draws other repositories on another day, because GitHub's search index moves.
 
 `scripts/history/mine.ts` walks each main line and keeps every **event**: one step that changes the body of
 a function the rule would classify and leaves its documentation comment as it was. No model is asked.
@@ -1842,8 +1843,9 @@ the opposite of what fitting to a sample produces.
 both labellers call false after the change. Only 10% became false in that change, so someone reviewing a
 commit gets one report about the commit for every nine about something else.
 
-**Each single arm is more precise than the mean and finds less.** `lines` is right 78% of the time and
-finds 38% of the drift. The mean gives up 12 points of precision for 33 points of drift found.
+**`bodies` and `lines` are more precise than the mean and find less.** `lines` is right 78% of the time
+and finds 38% of the drift. The mean gives up 12 points of precision for 33 points of drift found. `rise`
+is below the mean on both, at 61% and 51%.
 
 It costs about $0.18 per thousand changes: the rule on both versions and the two questions, about 4,200
 input tokens a change.
@@ -1869,6 +1871,22 @@ input tokens a change.
   function are not independent.
 - **The held-out half is spent.** Any later change to the arm, its cut or the instructions needs
   repositories nobody has scored.
+- **`bodies` and `lines` see only the new parameter list.** A change that alters a default in the
+  signature and something else in the body is an event, and the two questions are not shown the old
+  signature. `rise` is, because the rule reads each version whole. Showing both lists changes the frozen
+  score, so it waits for repositories nobody has scored.
+- **The miner compares bodies with spacing removed, inside string literals too.** A step that changes only
+  the spacing or the kind of quote inside a string is not mined as an event. A function that is deleted
+  and later written again under the same name also keeps one history, so a later edit to the new
+  function's comment can flag an event of the old one. Both are rare, and the second touches only the
+  flag, which the draw by score does not use. Neither is corrected here, because the miner as committed
+  is what produced the counts above.
+- **A replay from the answer cache is not exactly the run that filled it.** Replayed, 209 development and
+  109 held-out changes get other `bodies` or `lines` scores, by up to 0.12. Every one of them shares its
+  name, comment and both bodies with another change: a file kept in two packages, or a merge made twice.
+  Asked at the same moment, each copy got an answer of its own, and the cache kept one. No score crosses
+  a line an arm reports from, and the scorer prints the same tables to two decimals. The classifier now
+  sends such copies as one request.
 - JavaScript and TypeScript only, on functions of up to 6,000 characters, at Jev 1.14.
 
 ### Not built
@@ -1878,7 +1896,7 @@ tree. What the feature needs is the previous version of each changed function wh
 left alone, which `--changed` and `--since` already have a git range for.
 
 ```sh
-pnpm history:fetch                                   # the corpus: clones with their history, and the manifest that splits them
+pnpm history:fetch                                   # restores the clones the manifest records; --fresh draws a new corpus and a new manifest
 pnpm history:mine                                    # every event, parser only
 pnpm history:classify --all --half development       # live: one score per arm for every event of the half
 pnpm history:draw-loud --round 2 --half development  # loud changes by lot, and a quiet slice
