@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { limits } from "../../src/rules/limits.ts";
+import { cloneName } from "./clones.ts";
 import { type Event, unitsOf } from "./events.ts";
 
 /**
@@ -38,8 +39,14 @@ export interface Shown {
 // that read the same two versions, one after the other, and parsing a large file is the slow part.
 const KEPT = 16;
 
-/** Reads events out of the clones under `<corpus>/clones`. Call `close` when done: it holds a scratch directory. */
-export function reader(corpus: string): { shown(event: Event): Promise<Shown>; close(): void } {
+/** Where a corpus keeps the clone of each of its repositories. */
+export const clonesOf = (corpus: string) => (repo: string): string => `${corpus}/clones/${cloneName(repo)}`;
+
+/**
+ * Reads events out of clones, where `cloneOf` gives the directory of a repository's clone. Call `close` when
+ * done: it holds a scratch directory.
+ */
+export function reader(cloneOf: (repo: string) => string): { shown(event: Event): Promise<Shown>; close(): void } {
   const scratch = mkdtempSync(join(tmpdir(), "history-shown-"));
   const kept = new Map<string, Promise<{ source: string; units: Awaited<ReturnType<typeof unitsOf>>["units"] }>>();
 
@@ -48,7 +55,7 @@ export function reader(corpus: string): { shown(event: Event): Promise<Shown>; c
     const key = [event.repo, commit, path].join("\0");
     let version = kept.get(key);
     if (version === undefined) {
-      const source = execFileSync("git", ["-C", `${corpus}/clones/${event.repo.replace("/", "__")}`, "show", `${commit}:${path}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
+      const source = execFileSync("git", ["-C", cloneOf(event.repo), "show", `${commit}:${path}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
       version = unitsOf(path, source).then(({ units }) => ({ source, units }));
       kept.set(key, version);
       if (kept.size > KEPT) kept.delete(kept.keys().next().value!);

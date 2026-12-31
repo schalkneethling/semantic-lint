@@ -18,5 +18,7 @@ corpus*/rounds/
 # The history corpus: whole clones, and the events mined from them, which quote their code.
 corpus*/clones/
 corpus*/events/
+# Reports of scripts/history/run.ts: they quote the code of the repository it was run on.
+history-runs/
 # Logs of scripts/live-all.sh: they quote corpus code.
 live-logs/
