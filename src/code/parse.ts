@@ -389,17 +389,26 @@ function docAbove(fn: Node): Node[] {
   return run;
 }
 
-/** The syntax tree of a JS or TS file, for extractors that walk it themselves, such as the JSX reader. */
-export async function parseTree(file: string, source: string): Promise<{ root: Node; query: Query }> {
+/**
+ * Reads the syntax tree of a JS or TS file, then frees it. A tree lives in the parser's WebAssembly memory,
+ * which the garbage collector never reclaims: a process that parsed tens of thousands of files without
+ * freeing them aborted inside `parse`. So `read` returns plain values and keeps no node.
+ */
+export async function withTree<T>(file: string, source: string, read: (root: Node, query: Query, parser: Parser) => T): Promise<T> {
   const language = EXTENSIONS[extname(file)]!;
   if (!loaded.has(language)) loaded.set(language, load(language));
   const { parser, query } = await loaded.get(language)!;
-  return { root: parser.parse(source)!.rootNode, query };
+  const tree = parser.parse(source)!;
+  try {
+    return read(tree.rootNode, query, parser);
+  } finally {
+    tree.delete();
+  }
 }
 
-export async function parseCode(file: string, source: string): Promise<CodeDoc> {
-  const { root, query } = await parseTree(file, source);
+export const parseCode = (file: string, source: string): Promise<CodeDoc> => withTree(file, source, (root, query, parser) => readCode(file, root, query, parser));
 
+function readCode(file: string, root: Node, query: Query, parser: Parser): CodeDoc {
   const doc: CodeDoc = { file, emptyCatches: [], functions: [], tests: [], comments: [], rawComments: [], guards: [], booleanNames: [] };
   const isEmpty = (body: Node) => body.namedChildren.every((child) => child?.type === "comment");
   const commentIn = (body: Node) => body.namedChildren.map((child) => stripDelimiters(child!.text)).join(" ");
@@ -496,9 +505,16 @@ export async function parseCode(file: string, source: string): Promise<CodeDoc> 
       comments.push(capture("comment")!);
     }
   }
-  const { parser } = await loaded.get(EXTENSIONS[extname(file)]!)!;
   // Printable ASCII only: a sentence in a script without spaces would parse as one long identifier.
-  const parsesAsCode = (text: string) => /^[\x20-\x7E]+$/.test(text) && !parser.parse(text)!.rootNode.hasError;
+  const parsesAsCode = (text: string) => {
+    if (!/^[\x20-\x7E]+$/.test(text)) return false;
+    const tree = parser.parse(text)!;
+    try {
+      return !tree.rootNode.hasError;
+    } finally {
+      tree.delete();
+    }
+  };
   doc.rawComments = comments.map((comment) => ({ text: comment.text, line: comment.startPosition.row + 1, lastLine: comment.endPosition.row + 1 }));
   // A directive to semantic-lint is not part of the comment under it: joined into one run, it would hide that
   // comment from every comment rule, whichever rule the directive named.

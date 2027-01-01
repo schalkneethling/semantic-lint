@@ -1,0 +1,869 @@
+{
+  "seed": 5,
+  "source": "GitHub search",
+  "pushedSince": "2024-12-23",
+  "licences": [
+    "mit",
+    "apache-2.0",
+    "bsd-2-clause",
+    "bsd-3-clause",
+    "isc"
+  ],
+  "floors": {
+    "documented": 40,
+    "commits": 150,
+    "maxRepoSize": 60000
+  },
+  "slices": [
+    {
+      "language": "javascript",
+      "band": "10-100",
+      "created": "2017-01-01..2019-01-01",
+      "found": 40
+    },
+    {
+      "language": "javascript",
+      "band": "10-100",
+      "created": "2021-01-01..2023-01-01",
+      "found": 40
+    },
+    {
+      "language": "javascript",
+      "band": "10-100",
+      "created": "2010-01-01..2013-01-01",
+      "found": 40
+    },
+    {
+      "language": "typescript",
+      "band": "10-100",
+      "created": "2021-01-01..2023-01-01",
+      "found": 40
+    },
+    {
+      "language": "typescript",
+      "band": "10-100",
+      "created": "2013-01-01..2015-01-01",
+      "found": 40
+    },
+    {
+      "language": "typescript",
+      "band": "10-100",
+      "created": "2010-01-01..2013-01-01",
+      "found": 40
+    },
+    {
+      "language": "javascript",
+      "band": "100-1k",
+      "created": "2021-01-01..2023-01-01",
+      "found": 40
+    },
+    {
+      "language": "javascript",
+      "band": "100-1k",
+      "created": "2017-01-01..2019-01-01",
+      "found": 40
+    },
+    {
+      "language": "javascript",
+      "band": "100-1k",
+      "created": "2013-01-01..2015-01-01",
+      "found": 40
+    },
+    {
+      "language": "typescript",
+      "band": "100-1k",
+      "created": "2010-01-01..2013-01-01",
+      "found": 40
+    },
+    {
+      "language": "typescript",
+      "band": "100-1k",
+      "created": "2023-01-01..2026-01-01",
+      "found": 40
+    },
+    {
+      "language": "typescript",
+      "band": "100-1k",
+      "created": "2021-01-01..2023-01-01",
+      "found": 40
+    },
+    {
+      "language": "javascript",
+      "band": "1k-10k",
+      "created": "2019-01-01..2021-01-01",
+      "found": 40
+    },
+    {
+      "language": "javascript",
+      "band": "1k-10k",
+      "created": "2010-01-01..2013-01-01",
+      "found": 40
+    },
+    {
+      "language": "javascript",
+      "band": "1k-10k",
+      "created": "2013-01-01..2015-01-01",
+      "found": 40
+    },
+    {
+      "language": "typescript",
+      "band": "1k-10k",
+      "created": "2019-01-01..2021-01-01",
+      "found": 40
+    },
+    {
+      "language": "typescript",
+      "band": "1k-10k",
+      "created": "2010-01-01..2013-01-01",
+      "found": 40
+    },
+    {
+      "language": "typescript",
+      "band": "1k-10k",
+      "created": "2013-01-01..2015-01-01",
+      "found": 40
+    },
+    {
+      "language": "javascript",
+      "band": "10k+",
+      "created": "2013-01-01..2015-01-01",
+      "found": 40
+    },
+    {
+      "language": "javascript",
+      "band": "10k+",
+      "created": "2015-01-01..2017-01-01",
+      "found": 40
+    },
+    {
+      "language": "javascript",
+      "band": "10k+",
+      "created": "2010-01-01..2013-01-01",
+      "found": 40
+    },
+    {
+      "language": "typescript",
+      "band": "10k+",
+      "created": "2019-01-01..2021-01-01",
+      "found": 40
+    },
+    {
+      "language": "typescript",
+      "band": "10k+",
+      "created": "2023-01-01..2026-01-01",
+      "found": 40
+    },
+    {
+      "language": "typescript",
+      "band": "10k+",
+      "created": "2015-01-01..2017-01-01",
+      "found": 40
+    }
+  ],
+  "repos": [
+    {
+      "repo": "adam-p/markdown-here",
+      "band": "10k+",
+      "stars": 60228,
+      "license": "mit",
+      "sha": "e00d005299922198aef968e0cd42b275525c20a6",
+      "documented": 138,
+      "commits": 528,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "antonioru/beautiful-react-hooks",
+      "band": "1k-10k",
+      "stars": 8332,
+      "license": "mit",
+      "sha": "ee987048b0c138d51bff59f92bc9d5f1bafddbfb",
+      "documented": 60,
+      "commits": 351,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "arianrhodsandlot/nostalgist",
+      "band": "100-1k",
+      "stars": 992,
+      "license": "mit",
+      "sha": "012896073fc4a1d88dd9b1efbf9380ebb05664b4",
+      "documented": 56,
+      "commits": 386,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "ariatemplates/ariatemplates",
+      "band": "10-100",
+      "stars": 86,
+      "license": "apache-2.0",
+      "sha": "98f55f23cc778ddb24a786a0e77d13f3a662fe49",
+      "documented": 227,
+      "commits": 1496,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "artsy/positron",
+      "band": "10-100",
+      "stars": 85,
+      "license": "mit",
+      "sha": "0693adc53a672f7820a6af0e5ee14734e63935fe",
+      "documented": 99,
+      "commits": 2040,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "atmajs/MaskJS",
+      "band": "10-100",
+      "stars": 92,
+      "license": "mit",
+      "sha": "d430a50c78737349279006911ca3b7133775e5c1",
+      "documented": 54,
+      "commits": 1396,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "audiojs/web-audio-api",
+      "band": "100-1k",
+      "stars": 956,
+      "license": "mit",
+      "sha": "a7f3c0abc41078bf540f192b092c569e007374d4",
+      "documented": 125,
+      "commits": 325,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "balderdashy/sails",
+      "band": "10k+",
+      "stars": 22769,
+      "license": "mit",
+      "sha": "7b76422cc27823df033572bdda5c4910a68b697f",
+      "documented": 79,
+      "commits": 4542,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "c3js/c3",
+      "band": "1k-10k",
+      "stars": 9347,
+      "license": "mit",
+      "sha": "995eafa357a8acc8d88e6172288e0125d115e572",
+      "documented": 45,
+      "commits": 1593,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "caolan/async",
+      "band": "10k+",
+      "stars": 28107,
+      "license": "mit",
+      "sha": "3921e54bd0704157dbea238fdfcc0c3619abde1a",
+      "documented": 238,
+      "commits": 1228,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "ConduitPlatform/Conduit",
+      "band": "100-1k",
+      "stars": 928,
+      "license": "mit",
+      "sha": "3bab7c5876b84db147231feacc77c419fd9b62ed",
+      "documented": 1409,
+      "commits": 2343,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "conwnet/github1s",
+      "band": "10k+",
+      "stars": 23322,
+      "license": "mit",
+      "sha": "42f0a326bae75ba31d67bce9b9a3f2e9bddf375e",
+      "documented": 70,
+      "commits": 501,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "couchbase/couchnode",
+      "band": "100-1k",
+      "stars": 460,
+      "license": "apache-2.0",
+      "sha": "0efb71c47c0d411c50672a69ec7b940d054e5e56",
+      "documented": 849,
+      "commits": 1349,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "cssinjs/jss",
+      "band": "1k-10k",
+      "stars": 7039,
+      "license": "mit",
+      "sha": "1e9824cfe69ba0f2088e922b04fd84fbb3490f8c",
+      "documented": 125,
+      "commits": 1374,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "customerio/customerio-node",
+      "band": "10-100",
+      "stars": 68,
+      "license": "mit",
+      "sha": "4263ae3cfb92cc8d37ab65729b8ecd48902f61d5",
+      "documented": 260,
+      "commits": 246,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "dagrejs/dagre",
+      "band": "1k-10k",
+      "stars": 5895,
+      "license": "mit",
+      "sha": "0408ab879c8a0cfb105889fdc1c70a52027f9910",
+      "documented": 46,
+      "commits": 923,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "dokieli/dokieli",
+      "band": "100-1k",
+      "stars": 900,
+      "license": "apache-2.0",
+      "sha": "d5c6443f9f5ad28737c818680c135f15890baa51",
+      "documented": 587,
+      "commits": 6187,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "DroidScript/Docs",
+      "band": "10-100",
+      "stars": 98,
+      "license": "apache-2.0",
+      "sha": "ad5a486cea1efda84e40565ae5320054c34e2c23",
+      "documented": 690,
+      "commits": 402,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "emberjs/ember-inspector",
+      "band": "100-1k",
+      "stars": 971,
+      "license": "mit",
+      "sha": "f02d52098b70eed3e550a4d67930b2bd6c4b6301",
+      "documented": 180,
+      "commits": 1827,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "eslint/eslint.org",
+      "band": "10-100",
+      "stars": 97,
+      "license": "apache-2.0",
+      "sha": "ff64691392eb8096b89238f4dbc685b7d25982a3",
+      "documented": 98,
+      "commits": 2956,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "fastify/fastify",
+      "band": "10k+",
+      "stars": 37559,
+      "license": "mit",
+      "sha": "683453c4734ec0e15e11de66d1ce659a232a9776",
+      "documented": 71,
+      "commits": 3025,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "financier-io/financier",
+      "band": "10-100",
+      "stars": 97,
+      "license": "mit",
+      "sha": "8bf515edf7b68fc8234de30a7da029ca1063bb9e",
+      "documented": 188,
+      "commits": 560,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "fireproof-storage/fireproof",
+      "band": "100-1k",
+      "stars": 984,
+      "license": "apache-2.0",
+      "sha": "7de16b1da7d9b3fe4f0995f15cb5834c2cb53eec",
+      "documented": 77,
+      "commits": 2796,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "forcedotcom/SalesforceMobileSDK-Shared",
+      "band": "10-100",
+      "stars": 72,
+      "license": "bsd-3-clause",
+      "sha": "74168d18eaea86c44ebfcf8335fe93ec93b98d42",
+      "documented": 1272,
+      "commits": 445,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "guillaumepotier/Parsley.js",
+      "band": "1k-10k",
+      "stars": 8959,
+      "license": "mit",
+      "sha": "97767175cce4cd4024aebc0f313d7d9c23e6e333",
+      "documented": 70,
+      "commits": 1075,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "IceCreamYou/THREE.Terrain",
+      "band": "100-1k",
+      "stars": 942,
+      "license": "mit",
+      "sha": "c26841268bec85115040fde1a310a277dd9368bf",
+      "documented": 199,
+      "commits": 160,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "imba/imba",
+      "band": "1k-10k",
+      "stars": 6516,
+      "license": "mit",
+      "sha": "37469c4062775ccdaaf76424b367a5e65a679c53",
+      "documented": 345,
+      "commits": 3456,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "inngest/agent-kit",
+      "band": "100-1k",
+      "stars": 981,
+      "license": "apache-2.0",
+      "sha": "6c9802fd79471bd77c0072a2978f45720dc1ca99",
+      "documented": 223,
+      "commits": 209,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "jshint/jshint",
+      "band": "1k-10k",
+      "stars": 9077,
+      "license": "mit",
+      "sha": "0a5644f8f529e252e7dd0c0d54334ae435b13de0",
+      "documented": 305,
+      "commits": 1532,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "jspm/jspm",
+      "band": "1k-10k",
+      "stars": 3870,
+      "license": "apache-2.0",
+      "sha": "773abf8b087a2c9148a4bc07405ec0273458e31e",
+      "documented": 157,
+      "commits": 1788,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "kdcokenny/ocx",
+      "band": "100-1k",
+      "stars": 982,
+      "license": "mit",
+      "sha": "3652ea80d9e5df9f4d619a43407a1c71f8c7b601",
+      "documented": 146,
+      "commits": 330,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "lindell/JsBarcode",
+      "band": "1k-10k",
+      "stars": 5905,
+      "license": "mit",
+      "sha": "fbe17cbff898ae6a4797b4489bd66034d2ae8e7e",
+      "documented": 75,
+      "commits": 415,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "made-in-common/icones",
+      "band": "1k-10k",
+      "stars": 7680,
+      "license": "mit",
+      "sha": "12355649419e1db43a8e0c8d0af87d090f2b319d",
+      "documented": 110,
+      "commits": 565,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "Makanz/chartjs-plugin-trendline",
+      "band": "10-100",
+      "stars": 99,
+      "license": "mit",
+      "sha": "848aa2123939e5293c69dfc1e6e1fd765d6f7a7d",
+      "documented": 43,
+      "commits": 186,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "Meteor-Community-Packages/meteor-simple-schema",
+      "band": "100-1k",
+      "stars": 915,
+      "license": "mit",
+      "sha": "ca3dc52a4720d813b7fc9de5d67f8e11d6df81f3",
+      "documented": 58,
+      "commits": 322,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "mimecuvalo/helloworld",
+      "band": "10-100",
+      "stars": 35,
+      "license": "mit",
+      "sha": "9d48b1a865bead2782f69a47008d8fe3ad956586",
+      "documented": 268,
+      "commits": 1566,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "mobxjs/mobx",
+      "band": "10k+",
+      "stars": 28204,
+      "license": "mit",
+      "sha": "781f62129da63793bb90cc6234c854c81bebe84b",
+      "documented": 61,
+      "commits": 2204,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "mochajs/mocha",
+      "band": "10k+",
+      "stars": 22900,
+      "license": "mit",
+      "sha": "2276e75ae24b99718bf0ef639442d705f05cbbb2",
+      "documented": 362,
+      "commits": 3177,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "mozilla/nunjucks",
+      "band": "1k-10k",
+      "stars": 9015,
+      "license": "bsd-2-clause",
+      "sha": "a3e90a92a1e38217bd9631f4cf60b010780d41a7",
+      "documented": 100,
+      "commits": 762,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "musistudio/claude-code-router",
+      "band": "10k+",
+      "stars": 38689,
+      "license": "mit",
+      "sha": "6b6ca0cbc47398fb95d55cf01cc5734d45da1130",
+      "documented": 111,
+      "commits": 526,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "nodeca/js-yaml",
+      "band": "1k-10k",
+      "stars": 6643,
+      "license": "mit",
+      "sha": "18af21fa17262d41e4209fcf7c873d61c6c8425e",
+      "documented": 47,
+      "commits": 1402,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "orneryd/ui-grid",
+      "band": "1k-10k",
+      "stars": 5382,
+      "license": "mit",
+      "sha": "8e57c89ce15874da29cf1ab1d54b41fc780853b3",
+      "documented": 143,
+      "commits": 2750,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "ota-meshi/eslint-plugin-json-schema-validator",
+      "band": "10-100",
+      "stars": 99,
+      "license": "mit",
+      "sha": "1aa50b2165d29e8529e98a9092d71424334c0f4a",
+      "documented": 78,
+      "commits": 1088,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "pmndrs/three-stdlib",
+      "band": "100-1k",
+      "stars": 864,
+      "license": "mit",
+      "sha": "e0e835a267afd01d318c5ea532732af0235872da",
+      "documented": 258,
+      "commits": 397,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "postaljs/postal.js",
+      "band": "1k-10k",
+      "stars": 2837,
+      "license": "mit",
+      "sha": "664738f347e95c4f09dbb4a27c14df1510cf196a",
+      "documented": 266,
+      "commits": 299,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "radashi-org/radashi",
+      "band": "100-1k",
+      "stars": 966,
+      "license": "mit",
+      "sha": "3abe94b3660ae28caf9b7bf859a541b2fecea373",
+      "documented": 148,
+      "commits": 1019,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "radix-ui/primitives",
+      "band": "10k+",
+      "stars": 19857,
+      "license": "mit",
+      "sha": "1f2d5fa3d4c75b41cbde50f7b54746fde9af5a92",
+      "documented": 152,
+      "commits": 1870,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "ReactiveX/rxjs",
+      "band": "10k+",
+      "stars": 31759,
+      "license": "apache-2.0",
+      "sha": "aa809af2ec0a51475253c9be17aeb42e1206215e",
+      "documented": 286,
+      "commits": 4737,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "redux-saga/redux-saga",
+      "band": "10k+",
+      "stars": 22393,
+      "license": "mit",
+      "sha": "d070f8dd15287d4b3cd50eadb9c409f739290e36",
+      "documented": 58,
+      "commits": 1239,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "serbanghita/form-to-object",
+      "band": "10-100",
+      "stars": 91,
+      "license": "mit",
+      "sha": "a4a2ed5f76b3be9f63c0d2ab92f6942c57610537",
+      "documented": 52,
+      "commits": 219,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "srackham/rimu",
+      "band": "10-100",
+      "stars": 41,
+      "license": "mit",
+      "sha": "8bdb9b2194312e1cd79f352a5a06e5141e686e68",
+      "documented": 54,
+      "commits": 1673,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "steveukx/git-js",
+      "band": "1k-10k",
+      "stars": 3863,
+      "license": "mit",
+      "sha": "c6820e3b130686d792a866cfe925635255129eee",
+      "documented": 73,
+      "commits": 838,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "stuartmemo/theresas-sound-world",
+      "band": "10-100",
+      "stars": 87,
+      "license": "mit",
+      "sha": "18aa79db5375ab800afdcaf43947b9b0893069b7",
+      "documented": 57,
+      "commits": 233,
+      "language": "javascript",
+      "split": "development"
+    },
+    {
+      "repo": "tj/commander.js",
+      "band": "10k+",
+      "stars": 28473,
+      "license": "mit",
+      "sha": "6d7d1143f1a681dae2116f216cf255212a6208f8",
+      "documented": 53,
+      "commits": 995,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "tobi/qmd",
+      "band": "10k+",
+      "stars": 32243,
+      "license": "mit",
+      "sha": "efce8a2f0e4a4e0a7de00757e1dd4c786691d779",
+      "documented": 591,
+      "commits": 481,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "transloadit/node-sdk",
+      "band": "10-100",
+      "stars": 73,
+      "license": "mit",
+      "sha": "905198a7bd4f861b580ac75a29e4b51ccd048514",
+      "documented": 392,
+      "commits": 1005,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "TypeStrong/typedoc",
+      "band": "1k-10k",
+      "stars": 8472,
+      "license": "apache-2.0",
+      "sha": "6d8c856bbb46b089371952981f113c3e318818fd",
+      "documented": 299,
+      "commits": 2614,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "vck3000/ProAvalon",
+      "band": "10-100",
+      "stars": 99,
+      "license": "mit",
+      "sha": "a125fb7ebda0e2fea4991b435656c41b48e79c19",
+      "documented": 85,
+      "commits": 1636,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "vue-terminal/vue-termui",
+      "band": "100-1k",
+      "stars": 987,
+      "license": "mit",
+      "sha": "287bedb977427186a55f50cfbfd28c5ab3607cc4",
+      "documented": 154,
+      "commits": 560,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "winstonjs/winston",
+      "band": "10k+",
+      "stars": 24520,
+      "license": "mit",
+      "sha": "ff0b79de8562bb322c390fbc82fe71c11f373428",
+      "documented": 95,
+      "commits": 1329,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "wooorm/refractor",
+      "band": "100-1k",
+      "stars": 871,
+      "license": "mit",
+      "sha": "ed824ac801ef4bb5b25f73a4bcd6ce46b7eec8c9",
+      "documented": 43,
+      "commits": 206,
+      "language": "javascript",
+      "split": "held-out"
+    },
+    {
+      "repo": "xyflow/xyflow",
+      "band": "10k+",
+      "stars": 39472,
+      "license": "mit",
+      "sha": "69efc8ec49fd8521326898377a568ece0870da7b",
+      "documented": 256,
+      "commits": 2007,
+      "language": "typescript",
+      "split": "development"
+    },
+    {
+      "repo": "yamadashy/repomix",
+      "band": "10k+",
+      "stars": 30085,
+      "license": "mit",
+      "sha": "f1ce6d620a39a2ebb32da9f0e325afeb96e05e2f",
+      "documented": 489,
+      "commits": 1671,
+      "language": "typescript",
+      "split": "held-out"
+    },
+    {
+      "repo": "yubaolee/OpenAuth.Core",
+      "band": "100-1k",
+      "stars": 886,
+      "license": "apache-2.0",
+      "sha": "04a557b6e68bc45b4da28ba490b8ed5e87b5435e",
+      "documented": 89,
+      "commits": 799,
+      "language": "javascript",
+      "split": "development"
+    }
+  ]
+}

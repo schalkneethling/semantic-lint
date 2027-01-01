@@ -15,5 +15,8 @@ corpus*/label-sample-items.json
 corpus*/label-items/
 corpus*/labels/
 corpus*/rounds/
+# The history corpus: whole clones, and the events mined from them, which quote their code.
+corpus*/clones/
+corpus*/events/
 # Logs of scripts/live-all.sh: they quote corpus code.
 live-logs/

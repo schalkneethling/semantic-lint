@@ -1,6 +1,6 @@
 import type { Node } from "web-tree-sitter";
 import type { Element, HtmlDoc } from "../html/parse.ts";
-import { parseTree } from "./parse.ts";
+import { withTree } from "./parse.ts";
 
 /**
  * Stands in for anything JSX computes at run time: `{step.title}`, `aria-label={open ? "Close" : "Open"}`.
@@ -88,8 +88,9 @@ function flatten(element: Element, out: Element[]): void {
 
 /** Every JSX tree in the file, as one document in source order. Empty when the file has no JSX. */
 export async function parseJsx(file: string, source: string): Promise<HtmlDoc> {
-  const { root } = await parseTree(file, source);
-  const elements: Element[] = [];
-  for (const jsx of outermostJsx(root)) flatten(toElement(jsx, null), elements);
-  return { file, elements };
+  return withTree(file, source, (root) => {
+    const elements: Element[] = [];
+    for (const jsx of outermostJsx(root)) flatten(toElement(jsx, null), elements);
+    return { file, elements };
+  });
 }

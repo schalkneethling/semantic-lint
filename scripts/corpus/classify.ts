@@ -11,10 +11,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { FORM_CHECKS, readAxeReport } from "../../src/axe/report.ts";
 import { AnswerCache } from "../../src/engine/cache.ts";
-import { createAsk, type Ask } from "../../src/engine/client.ts";
+import { createAsk } from "../../src/engine/client.ts";
 import { run } from "../../src/engine/run.ts";
 import { allRules, htmlRules } from "../../src/rules/index.ts";
 import { placeOf, readCorpus } from "./corpus.ts";
+import { paced } from "./paced.ts";
 
 const { values } = parseArgs({
   options: {
@@ -33,29 +34,6 @@ const unknown = (values.rule ?? []).filter((id) => !rules.some((rule) => rule.id
 if (unknown.length > 0) throw new Error(`No rule matches ${unknown.join(", ")}`);
 // A run of some rules must not replace the file a run of every rule wrote, which the other scripts read.
 const out = values.out ?? (values.rule ? `classifications-${values.rule.join("+")}.json` : "classifications.json");
-
-// Tens of thousands of requests against a limit of 1,200 a minute: pace them, and retry the ones that
-// still fail, because one rejected request would otherwise end a run that takes half an hour.
-const REQUESTS_PER_MINUTE = 1000;
-const MAX_ATTEMPTS = 6;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function paced(ask: Ask): Ask {
-  let nextSlot = Date.now();
-  return async (state, questions) => {
-    for (let attempt = 1; ; attempt++) {
-      const slot = Math.max(nextSlot, Date.now());
-      nextSlot = slot + 60_000 / REQUESTS_PER_MINUTE;
-      await sleep(slot - Date.now());
-      try {
-        return await ask(state, questions);
-      } catch (error) {
-        if (attempt === MAX_ATTEMPTS) throw error;
-        await sleep(2 ** attempt * 1000);
-      }
-    }
-  };
-}
 
 const files = corpus.files.map((entry) => ({ path: entry.file, source: readFileSync(entry.file, "utf8"), axe: axeByFile.get(entry.file) ?? [] }));
 const started = Date.now();
