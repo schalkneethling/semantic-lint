@@ -18,7 +18,7 @@ import { ARMS, DRAW_FROM, loudIn, type Scores } from "./arms.ts";
 import type { MinedRepo } from "./events.ts";
 import { labelledBefore } from "./labels.ts";
 import { drawByScore } from "./sample.ts";
-import { assertChunkSize, fitsTheRule, reader, writeItems } from "./shown.ts";
+import { assertChunkSize, clonesOf, fitsTheRule, reader, writeItems } from "./shown.ts";
 
 const { values } = parseArgs({
   options: {
@@ -63,7 +63,7 @@ const { drawn, counts } = drawByScore(events, (event) => loudIn(scoresOf.get(eve
 const letter = values.half === "development" ? "d" : "h";
 const sample = drawn.map((entry, at) => ({ id: `${letter}${values.round}-${at + 1}`, ...entry, ...(labelled.has(entry.event.id) && { labelledAs: labelled.get(entry.event.id)! }) }));
 mkdirSync(dir, { recursive: true });
-const { shown, close } = reader(values.corpus);
+const { shown, close } = reader(clonesOf(values.corpus));
 const { chunks, lineNotFound } = await writeItems(dir, sample.filter((entry) => !("labelledAs" in entry)), chunkSize, shown);
 close();
 writeFileSync(`${dir}/sample.json`, `${JSON.stringify({ round: values.round, seed, split: values.half, options, drawFrom: DRAW_FROM, population: { events: events.length, unscored: population.length - events.length, ...counts }, sample }, null, 1)}\n`);

@@ -18,7 +18,7 @@ import { parseArgs } from "node:util";
 import { random } from "../corpus/github.ts";
 import type { MinedRepo } from "./events.ts";
 import { drawEvents } from "./sample.ts";
-import { assertChunkSize, fitsTheRule, reader, writeItems } from "./shown.ts";
+import { assertChunkSize, clonesOf, fitsTheRule, reader, writeItems } from "./shown.ts";
 
 const { values } = parseArgs({
   options: {
@@ -43,7 +43,7 @@ if (existsSync(root)) throw new Error(`${root} exists. A sample that may have be
 const manifest = JSON.parse(readFileSync(`${values.corpus}/manifest.json`, "utf8")) as { repos: { repo: string; split: (typeof SPLITS)[number] }[] };
 const mined = readdirSync(`${values.corpus}/events`).map((file) => JSON.parse(readFileSync(`${values.corpus}/events/${file}`, "utf8")) as MinedRepo);
 
-const { shown, close } = reader(values.corpus);
+const { shown, close } = reader(clonesOf(values.corpus));
 
 const summary = [];
 for (const split of SPLITS) {

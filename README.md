@@ -565,6 +565,29 @@ On the half of the repositories that nothing was chosen on, the combined score r
 changes, and both labellers called 66% of those reports right. `doc-matches-function-next`, which reads
 only the new version, was right about 10% of its 183. [Findings §37](docs/findings.md).
 
+#### On a repository of your own
+
+The same score runs over the history of one repository and writes a report of the changes it says made a
+comment false. It is the experiment's code pointed at your code, and not yet a rule of the linter.
+
+```sh
+node scripts/history/run.ts ~/code/project --mine-only   # counts the changes; asks no model and needs no key
+pnpm history:run ~/code/project                          # live: scores them and writes history-runs/project/report.md
+node scripts/history/run.ts ~/code/project --cache-only  # writes the report again from answers already given
+```
+
+It reads the commits of the branch the repository has checked out, the newest 6,000 unless `--max-commits`
+says otherwise, and nothing uncommitted. `--out <directory>` puts the report elsewhere.
+
+Each report shows the comment beside the lines that changed, because the model returns a probability
+and no reason. It also says where the function stands in the newest commit, and lists first the changes
+whose comment and function are still as the change left them: those are the comments that can be false
+today. On the measured half about one report in three was wrong, and most runs of a small repository
+report a handful of changes or none.
+
+A live run sends each changed function, before and after, with its comment to the model service, so run it
+only on code you may send there. `history-runs/` quotes that code and is gitignored.
+
 ## Releasing
 
 Publishing a GitHub release publishes the package to npm through `.github/workflows/publish.yml`, with no

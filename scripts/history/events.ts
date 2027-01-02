@@ -119,7 +119,8 @@ export interface MinedRepo extends Mined {
 // step edited 32 comments and nothing else; read, it was a change of terms across a file.
 const MAX_DOCS_IN_A_CORRECTION = 3;
 
-const squash = (text: string) => text.replace(/\s+/g, " ").trim();
+/** Words with every run of spacing made one space, so that a comment wrapped differently reads the same. */
+export const squash = (text: string) => text.replace(/\s+/g, " ").trim();
 
 // Comments inside a body. `://` and a quote before the slashes are left alone, so that a URL in a string is
 // still compared: a changed URL is a change to the code.
